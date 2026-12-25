@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reja PS — TV Channel Ruangan & Sewa</title>
+    <style>
+        :root {
+            --tv-yellow: #facc15;
+            --tv-yellow-bright: #fde047;
+            --tv-black: #09090b;
+            --tv-panel: #121215;
+            --tv-panel-2: #1a1a1f;
+            --tv-line: #32323c;
+            --tv-ink: #fafafa;
+            --tv-muted: #c4c4cc;
+            --tv-red: #dc2626;
+            --tv-red-hover: #b91c1c;
+            --tv-green: #22c55e;
+            --tv-green-bg: rgba(34, 197, 94, 0.18);
+            --tv-amber: #f59e0b;
+            --tv-amber-bg: rgba(245, 158, 11, 0.2);
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+            background-color: var(--tv-black);
+            color: var(--tv-ink);
+            line-height: 1.55;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .bg-layer {
+            position: fixed;
+            inset: 0;
+            background-image: url("/images/bg-custom.png");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0.4;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .halftone-overlay {
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(rgba(250, 204, 21, 0.12) 1.25px, transparent 1.25px);
+            background-size: 14px 14px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(9, 9, 11, 0.88);
+            backdrop-filter: blur(8px);
+            border-bottom: 3px solid var(--tv-yellow);
+        }
+        .topbar-inner {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 13px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--tv-ink);
+        }
+        .stick-badge {
+            width: 46px;
+            height: 46px;
+            background: var(--tv-yellow);
+            border: 2px solid #000;
+            box-shadow: 4px 4px 0 var(--tv-red);
+            transform: skewX(-8deg);
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+        .stick-badge svg { transform: skewX(8deg); }
+        .brand-name {
+            font-size: 19px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: var(--tv-yellow-bright);
+            text-shadow: 2px 2px 0 #000;
+        }
+        .brand-tag {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--tv-muted);
+        }
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 12.5px;
+            flex-wrap: wrap;
+        }
+        .nav-links a {
+            color: #e4e4e7;
+            text-decoration: none;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 4px 8px;
+        }
+        .nav-links a:hover {
+            background: var(--tv-yellow);
+            color: #09090b;
+            transform: skewX(-8deg);
+        }
+
+        .auth-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .role-pill {
+            background: rgba(26, 26, 31, 0.92);
+            border: 1px solid var(--tv-yellow);
+            color: var(--tv-yellow-bright);
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 6px 10px;
+        }
+
+        button {
+            font-family: inherit;
+            border: 2px solid #000;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            transition: transform 0.12s ease, background 0.15s ease;
+        }
+        .btn-p4-yellow {
+            background: var(--tv-yellow);
+            color: #09090b;
+            padding: 10px 16px;
+            font-size: 12px;
+            transform: skewX(-8deg);
+            box-shadow: 4px 4px 0 var(--tv-red);
+        }
+        .btn-p4-yellow:hover {
+            background: var(--tv-yellow-bright);
+            transform: skewX(-8deg) translate(-1px, -1px);
+        }
+        .btn-p4-dark {
+            background: rgba(26, 26, 31, 0.85);
+            color: var(--tv-yellow);
+            border: 2px solid var(--tv-yellow);
+            padding: 8px 14px;
+            font-size: 12px;
+            transform: skewX(-6deg);
+        }
+        .btn-p4-dark:hover {
+            background: var(--tv-yellow);
+            color: #09090b;
+        }
+
+        .landscape-wrap {
+            position: relative;
+            z-index: 2;
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 34px 24px 76px;
+            display: flex;
+            flex-direction: column;
+            gap: 38px;
+        }
+
+        .tv-band {
+            position: relative;
+            background: rgba(14, 14, 18, 0.68);
+            backdrop-filter: blur(4px);
+            border: 2px solid var(--tv-line);
+            border-left: 6px solid var(--tv-yellow);
+            padding: 28px 26px;
+            box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.55);
+        }
+        .tv-band-center { text-align: center; }
+
+        .ch-tag {
+            display: inline-block;
+            background: var(--tv-yellow);
+            color: #09090b;
+            border: 2px solid #000;
+            box-shadow: 3px 3px 0 var(--tv-red);
+            transform: skewX(-10deg);
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 3px 12px;
+            margin-bottom: 10px;
+        }
+        .tv-title {
+            margin: 0;
+            font-size: 25px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            text-shadow: 2px 2px 0 #000;
+        }
+        .tv-title span { color: var(--tv-yellow); }
+        .tv-desc {
+            margin: 8px auto 0;
+            max-width: 680px;
+            font-size: 14px;
+            color: #e4e4e7;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.85);
+        }
+        .tv-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        /* Halaman Ruangan & Waktu Aktif */
+        .active-room-panel {
+            border-left-color: var(--tv-green);
+            box-shadow: 8px 8px 0 rgba(34, 197, 94, 0.22);
+        }
+        .sesi-card-item {
+            border: 2px solid var(--tv-line);
+            background: rgba(14, 14, 18, 0.65);
+            padding: 16px;
+        }
+        .sesi-card-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .sesi-card-title {
+            font-size: 16px;
+            font-weight: 900;
+            color: var(--tv-yellow-bright);
+            text-transform: uppercase;
+        }
+        .sesi-card-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn-selesai-sesi {
+            background: var(--tv-red);
+            color: #fff;
+            padding: 6px 13px;
+            font-size: 11.5px;
+            transform: skewX(-6deg);
+            box-shadow: 3px 3px 0 var(--tv-yellow);
+        }
+        .btn-selesai-sesi:hover {
+            background: var(--tv-red-hover);
+        }
+        .active-room-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-top: 14px;
+        }
+        .time-card {
+            background: rgba(24, 24, 29, 0.82);
+            border: 2px solid var(--tv-line);
+            padding: 16px 18px;
+        }
+        .time-card .lbl {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--tv-muted);
+        }
+        .time-card .val {
+            margin-top: 6px;
+            font-size: 19px;
+            font-weight: 900;
+            color: var(--tv-yellow-bright);
+        }
+
+        .stats-bar {
+            margin-top: 22px;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(140px, 1fr));
+            gap: 14px;
+            text-align: left;
+        }
+        .stat-box {
+            background: rgba(24, 24, 29, 0.78);
+            border: 2px solid var(--tv-line);
+            border-bottom: 4px solid var(--tv-yellow);
+            padding: 14px 16px;
+            transform: skewX(-4deg);
+        }
+        .stat-box > * { transform: skewX(4deg); }
+        .stat-lbl {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--tv-muted);
+        }
+        .stat-val { font-size: 22px; font-weight: 900; margin-top: 4px; }
+
+        .features-3 {
+            margin-top: 24px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            text-align: center;
+        }
+        .feat-card {
+            background: rgba(24, 24, 29, 0.78);
+            border: 2px solid var(--tv-line);
+            padding: 22px 18px;
+        }
+        .feat-icon {
+            width: 46px;
+            height: 46px;
+            margin: 0 auto 12px;
+            background: var(--tv-yellow);
+            color: #09090b;
+            border: 2px solid #000;
+            box-shadow: 3px 3px 0 var(--tv-red);
+            transform: skewX(-8deg);
+            display: grid;
+            place-items: center;
+            font-weight: 900;
+            font-size: 14px;
+        }
+        .feat-card h3 {
+            margin: 0 0 6px;
+            font-size: 15px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--tv-yellow-bright);
+        }
+        .feat-card p { margin: 0; font-size: 13px; color: #d4d4d8; }
+
+        .rooms-2col {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+        .room-card {
+            position: relative;
+            overflow: hidden;
+            background: rgba(24, 24, 29, 0.8);
+            border: 2px solid var(--tv-line);
+            padding: 22px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .room-card.hot { border-color: var(--tv-yellow); box-shadow: 5px 5px 0 rgba(250, 204, 21, 0.28); }
+        .room-card.ps5-hot { border-color: var(--tv-red); box-shadow: 5px 5px 0 rgba(220, 38, 38, 0.32); }
+        .corner-tag {
+            position: absolute;
+            top: 11px;
+            right: -34px;
+            transform: rotate(35deg);
+            background: var(--tv-yellow);
+            color: #09090b;
+            border: 1px solid #000;
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 0.06em;
+            padding: 3px 38px;
+        }
+        .corner-tag.red-tag { background: var(--tv-red); color: #fff; }
+        .room-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+        .console-chip {
+            display: inline-block;
+            background: rgba(9, 9, 11, 0.85);
+            border: 1px solid var(--tv-yellow);
+            color: var(--tv-yellow);
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 2px 10px;
+            margin-bottom: 6px;
+        }
+        .room-title { margin: 0; font-size: 20px; font-weight: 900; text-transform: uppercase; }
+        .room-price { font-size: 23px; font-weight: 900; color: var(--tv-yellow-bright); margin-top: 8px; }
+        .room-price span { font-size: 12px; color: var(--tv-muted); font-weight: 600; }
+        .badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 3px 10px;
+            border: 1px solid currentColor;
+            white-space: nowrap;
+        }
+        .b-ok { background: var(--tv-green-bg); color: var(--tv-green); }
+        .b-busy { background: var(--tv-amber-bg); color: var(--tv-amber); }
+        .b-done { background: rgba(39, 39, 42, 0.88); color: #d4d4d8; border-color: #52525b; }
+
+        .spec-list {
+            list-style: none;
+            margin: 0;
+            padding: 10px 0 0;
+            border-top: 1px solid var(--tv-line);
+            font-size: 13px;
+            color: #f4f4f5;
+        }
+        .spec-list li { padding: 6px 0; border-bottom: 1px dashed rgba(212, 212, 216, 0.22); }
+        .spec-list li::before { content: "▶ "; color: var(--tv-yellow); font-weight: 900; }
+
+        .btn-select {
+            width: 100%;
+            padding: 11px 14px;
+            font-size: 13px;
+            background: var(--tv-yellow);
+            color: #09090b;
+        }
+        .btn-select:hover:not(:disabled) { background: var(--tv-yellow-bright); }
+        .btn-select.primary-red { background: var(--tv-red); color: #fff; }
+        .btn-select.primary-red:hover:not(:disabled) { background: var(--tv-red-hover); }
+        .btn-select:disabled {
+            background: rgba(39, 39, 42, 0.85);
+            color: #a1a1aa;
+            border-color: #3f3f46;
+            cursor: not-allowed;
+        }
+
+        .add-room-panel {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 2px dashed var(--tv-line);
+        }
+        details summary {
+            cursor: pointer;
+            font-size: 13.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--tv-yellow);
+        }
+        .room-form-grid {
+            margin-top: 14px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            align-items: end;
+        }
+
+        .steps-4 {
+            margin-top: 22px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+        .step-card {
+            background: rgba(24, 24, 29, 0.78);
+            border: 2px solid var(--tv-line);
+            padding: 18px 16px;
+        }
+        .step-num {
+            display: inline-grid;
+            place-items: center;
+            width: 32px;
+            height: 32px;
+            background: var(--tv-yellow);
+            color: #09090b;
+            border: 2px solid #000;
+            box-shadow: 3px 3px 0 var(--tv-red);
+            transform: skewX(-8deg);
+            font-weight: 900;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+        .step-card h3 {
+            margin: 0 0 6px;
+            font-size: 14.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--tv-yellow-bright);
+        }
+        .step-card p { margin: 0; font-size: 13px; color: #d4d4d8; }
+
+        .sewa-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+        .field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--tv-yellow);
+            margin-bottom: 6px;
+        }
+        .field input, .field select {
+            width: 100%;
+            padding: 11px 13px;
+            border: 2px solid var(--tv-line);
+            background: rgba(9, 9, 11, 0.82);
+            color: var(--tv-ink);
+            font-size: 14px;
+        }
+        .field input:focus, .field select:focus { outline: none; border-color: var(--tv-yellow); }
+        .sewa-footer {
+            margin-top: 18px;
+            padding-top: 18px;
+            border-top: 2px solid var(--tv-line);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .est-label { font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--tv-muted); }
+        .est-val { font-size: 24px; font-weight: 900; color: var(--tv-yellow-bright); }
+        .btn-submit-sewa {
+            background: var(--tv-red);
+            color: #fff;
+            padding: 12px 24px;
+            font-size: 13.5px;
+            transform: skewX(-8deg);
+            box-shadow: 4px 4px 0 var(--tv-yellow);
+        }
+        .btn-submit-sewa:hover { background: var(--tv-red-hover); }
+
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--tv-line); }
+        th {
+            font-size: 11px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #09090b;
+            background: var(--tv-yellow);
+            border-bottom: 2px solid #000;
+        }
+        td { background: rgba(24, 24, 29, 0.74); }
+        .btn-finish { background: var(--tv-green); color: #052e16; padding: 6px 12px; font-size: 11.5px; }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.82);
+            display: none;
+            place-items: center;
+            z-index: 80;
+            padding: 16px;
+        }
+        .modal-backdrop.open { display: grid; }
+        .modal-box {
+            width: 100%;
+            max-width: 420px;
+            background: rgba(18, 18, 22, 0.98);
+            border: 2px solid var(--tv-yellow);
+            border-left: 6px solid var(--tv-red);
+            padding: 24px;
+            box-shadow: 8px 8px 0 #000;
+        }
+        .modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .modal-head h3 { margin: 0; font-size: 18px; font-weight: 900; text-transform: uppercase; color: var(--tv-yellow-bright); }
+        .modal-alert {
+            margin-bottom: 14px;
+            padding: 9px 12px;
+            background: rgba(220, 38, 38, 0.2);
+            border: 1px solid var(--tv-red);
+            color: #fecaca;
+            font-size: 12px;
+            font-weight: 700;
+            display: none;
+        }
+        .modal-alert.show { display: block; }
+        .demo-hint {
+            margin-top: 14px;
+            padding: 10px 12px;
+            background: rgba(250, 204, 21, 0.08);
+            border: 1px dashed var(--tv-yellow);
+            font-size: 12px;
+            color: #e4e4e7;
+        }
+
+        .toast {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            background: var(--tv-yellow);
+            color: #09090b;
+            border: 2px solid #000;
+            box-shadow: 4px 4px 0 var(--tv-red);
+            padding: 12px 18px;
+            font-size: 12.5px;
+            font-weight: 900;
+            text-transform: uppercase;
+            opacity: 0;
+            transform: translateY(8px);
+            transition: all 0.2s ease;
+            z-index: 90;
+        }
+        .toast.show { opacity: 1; transform: translateY(0); }
+        .toast.err { background: var(--tv-red); color: #fff; box-shadow: 4px 4px 0 var(--tv-yellow); }
+
+        @media (max-width: 900px) {
+            .stats-bar { grid-template-columns: repeat(2, 1fr); }
+            .features-3, .steps-4, .room-form-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 680px) {
+            .rooms-2col, .sewa-grid, .features-3, .steps-4, .room-form-grid, .active-room-grid { grid-template-columns: 1fr; }
+        }
+            .barcode-info {
+            font-size: 13px;
+            color: #e4e4e7;
+            margin-bottom: 12px;
+            line-height: 1.6;
+        }
+        .barcode-frame {
+            background: #ffffff;
+            padding: 12px;
+            border: 2px solid #000;
+            box-shadow: 4px 4px 0 var(--tv-yellow);
+            display: inline-block;
+            margin: 8px 0 14px;
+        }
+        .barcode-code {
+            color: #09090b;
+            font-weight: 900;
+            font-size: 12px;
+            letter-spacing: 0.06em;
+            margin-top: 6px;
+        }
+        .barcode-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+        .btn-konfirmasi-bc {
+            background: var(--tv-green);
+            color: #052e16;
+            padding: 10px 16px;
+            font-size: 12px;
+            transform: skewX(-6deg);
+            box-shadow: 3px 3px 0 var(--tv-yellow);
+        }
+        .btn-konfirmasi-bc:hover {
+            filter: brightness(1.08);
+        }
+</style>
+</head>
+<body>
+
+<div class="bg-layer" aria-hidden="true"></div>
+<div class="halftone-overlay" aria-hidden="true"></div>
+
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand-wrap" href="#beranda">
+            <span class="stick-badge" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 64 64" fill="none">
+                    <path d="M18 22H46C51.5 22 55.8 26.8 57.2 33.4L59.4 43.8C60.4 48.4 56.9 52.5 52.2 52.5C49.5 52.5 47.1 51.1 45.8 48.8L42.5 43H21.5L18.2 48.8C16.9 51.1 14.5 52.5 11.8 52.5C7.1 52.5 3.6 48.4 4.6 43.8L6.8 33.4C8.2 26.8 12.5 22 18 22Z" fill="#09090B"/>
+                    <rect x="16" y="29" width="3" height="9" rx="1.5" fill="#FACC15"/>
+                    <rect x="13" y="32" width="9" height="3" rx="1.5" fill="#FACC15"/>
+                    <circle cx="46" cy="29.5" r="1.7" fill="#FACC15"/>
+                    <circle cx="49.5" cy="33" r="1.7" fill="#FACC15"/>
+                    <circle cx="46" cy="36.5" r="1.7" fill="#FACC15"/>
+                    <circle cx="42.5" cy="33" r="1.7" fill="#FACC15"/>
+                </svg>
+            </span>
+            <div>
+                <div class="brand-name">Reja PS</div>
+                <div class="brand-tag">Midnight Channel • Ruangan &amp; Sewa</div>
+            </div>
+        </a>
+
+        <nav class="nav-links">
+            <a href="#beranda">Beranda</a>
+            <a href="#daftar-ruangan">Daftar Ruangan</a>
+            <a href="#cara-sewa">Cara Sewa</a>
+            <a href="#mulai-sewa">Pesan Sewa</a>
+            <a href="#halaman-ruangan-aktif" id="navRuanganAktif" style="display:none;">Ruangan Aktif</a>
+            <a href="#riwayat-sewa" id="navRiwayat">Pemantauan</a>
+        </nav>
+
+        <div class="auth-actions">
+            <span class="role-pill" id="roleBadge">GUEST (BELUM LOGIN)</span>
+            <button class="btn-p4-yellow" id="btnBukaLogin" type="button" onclick="bukaModalLogin(false)">Login</button>
+            <button class="btn-p4-dark" id="btnLogout" type="button" style="display:none;" onclick="logout()">Logout</button>
+        </div>
+    </div>
+</header>
+
+<main class="landscape-wrap">
+
+    <!-- HALAMAN RUANGAN & WAKTU AKTIF -->
+    <section class="tv-band active-room-panel" id="halaman-ruangan-aktif" style="display:none;">
+        <div class="tv-head" style="margin-bottom:10px;">
+            <div>
+                <span class="ch-tag" style="background:var(--tv-green);color:#052e16;">SESI RUANGAN AKTIF</span>
+                <h2 class="tv-title">Ruangan &amp; <span>Waktu Sewa</span></h2>
+                <p class="tv-desc" style="margin:4px 0 0;text-align:left;" id="aktifSubDesc">
+                    Detail ruangan yang sedang disewa beserta jadwal waktu mulai, durasi, dan waktu selesai.
+                </p>
+            </div>
+            <span class="badge b-busy" id="aktifRingkasanBadge">0 RUANGAN AKTIF</span>
+        </div>
+
+        <div id="daftarSesiAktif" style="display:flex;flex-direction:column;gap:18px;"></div>
+
+        <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;">
+            <a href="#daftar-ruangan"><button class="btn-p4-dark" type="button">Lihat Daftar Ruangan</button></a>
+            <a href="#mulai-sewa"><button class="btn-p4-yellow" type="button">Pesan Ruangan Lain</button></a>
+        </div>
+    </section>
+
+    <!-- 1. BERANDA & RINGKASAN -->
+    <section class="tv-band" id="beranda">
+        <div class="tv-band-center">
+            <span class="ch-tag">CH. 01 • RENTAL PLAYSTATION</span>
+            <h1 class="tv-title">Selamat Datang di <span>Reja PS</span></h1>
+            <p class="tv-desc">
+                Customer dapat memilih dan memesan ruangan tersedia. Admin dapat menambah ruangan serta memantau status dan transaksi penyewaan.
+            </p>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-box">
+                <div class="stat-lbl">Total Ruangan</div>
+                <div class="stat-val" id="sTotalRuangan">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-lbl">Ruangan Tersedia</div>
+                <div class="stat-val" id="sTersedia" style="color:var(--tv-green)">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-lbl">Sedang Disewa</div>
+                <div class="stat-val" id="sDisewa" style="color:var(--tv-amber)">0</div>
+            </div>
+            <div class="stat-box" id="boxOmzet">
+                <div class="stat-lbl">Total Nilai Sewa</div>
+                <div class="stat-val" id="sOmzet" style="color:var(--tv-yellow-bright)">Rp0</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. KEUNGGULAN LAYANAN -->
+    <section class="tv-band tv-band-center" id="keunggulan">
+        <span class="ch-tag">CH. 02 • KEUNGGULAN</span>
+        <h2 class="tv-title">Kenapa Pilih <span>Reja PS</span>?</h2>
+        <p class="tv-desc">
+            Pengalaman bermain konsol yang nyaman dengan ruangan terawat, stik responsif, dan tarif per jam yang jelas.
+        </p>
+
+        <div class="features-3">
+            <div class="feat-card">
+                <div class="feat-icon">PS</div>
+                <h3>Game Siap Main</h3>
+                <p>Beragam judul game populer siap dimainkan langsung tanpa ribet.</p>
+            </div>
+            <div class="feat-card">
+                <div class="feat-icon">OK</div>
+                <h3>Unit Terawat</h3>
+                <p>Konsol, layar, dan stik dicek rutin agar sesi mabar tetap lancar.</p>
+            </div>
+            <div class="feat-card">
+                <div class="feat-icon">RP</div>
+                <h3>Biaya Otomatis</h3>
+                <p>Estimasi biaya langsung terhitung dari tarif ruangan dikali durasi jam.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. DAFTAR RUANGAN -->
+    <section class="tv-band" id="daftar-ruangan">
+        <div class="tv-head">
+            <div>
+                <span class="ch-tag">CH. 03 • DAFTAR RUANGAN</span>
+                <h2 class="tv-title">Pilihan <span>Ruangan</span></h2>
+                <p class="tv-desc" style="margin:4px 0 0;text-align:left;">
+                    2 ruangan per baris. Klik tombol pada ruangan <strong>TERSEDIA</strong> untuk memesan.
+                </p>
+            </div>
+            <button class="btn-p4-dark" type="button" onclick="muatData()">Refresh Data</button>
+        </div>
+
+        <div class="rooms-2col" id="gridRuangan"></div>
+
+        <div class="add-room-panel" id="adminRoomPanel" style="display:none;">
+            <details open>
+                <summary>+ Tambah Ruangan Baru (Khusus Admin)</summary>
+                <form class="room-form-grid" id="formRuangan">
+                    <div class="field" style="margin:0;">
+                        <label for="namaRuangan">Nama Ruangan</label>
+                        <input type="text" id="namaRuangan" placeholder="Contoh: VIP-04" required>
+                    </div>
+                    <div class="field" style="margin:0;">
+                        <label for="jenisKonsol">Jenis Konsol</label>
+                        <input type="text" id="jenisKonsol" placeholder="Contoh: PlayStation 5" required>
+                    </div>
+                    <div class="field" style="margin:0;">
+                        <label for="hargaPerJam">Tarif per Jam (Rp)</label>
+                        <input type="number" id="hargaPerJam" min="1000" step="500" placeholder="20000" required>
+                    </div>
+                    <button class="btn-p4-yellow" type="submit" style="grid-column: 1 / -1; justify-self: start;">Simpan Ruangan</button>
+                </form>
+            </details>
+        </div>
+    </section>
+
+    <!-- 4. TUTORIAL CARA SEWA -->
+    <section class="tv-band" id="cara-sewa">
+        <div class="tv-band-center">
+            <span class="ch-tag">CH. 04 • TUTORIAL CARA SEWA</span>
+            <h2 class="tv-title">Cara <span>Sewa Ruangan</span></h2>
+            <p class="tv-desc">
+                Ikuti 4 langkah mudah berikut untuk memulai dan menyelesaikan sesi sewa.
+            </p>
+        </div>
+
+        <div class="steps-4">
+            <div class="step-card">
+                <div class="step-num">01</div>
+                <h3>Login Customer</h3>
+                <p>Masuk menggunakan akun <strong>Customer</strong> agar dapat melakukan pemesanan ruangan.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-num">02</div>
+                <h3>Pilih Ruangan</h3>
+                <p>Cari ruangan berstatus <strong>TERSEDIA</strong> lalu klik tombol pilihnya.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-num">03</div>
+                <h3>Isi Form Sewa</h3>
+                <p>Masukkan nama penyewa, nomor HP, dan durasi jam lalu klik <strong>Pesan Ruangan</strong>.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-num">04</div>
+                <h3>Cek Waktu &amp; Selesai</h3>
+                <p>Halaman ruangan &amp; waktu sewa langsung tampil dan bisa diselesaikan saat waktu habis.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. FORM PESAN / MULAI SEWA -->
+    <section class="tv-band" id="mulai-sewa">
+        <div class="tv-head">
+            <div>
+                <span class="ch-tag">CH. 05 • PEMESANAN RUANGAN</span>
+                <h2 class="tv-title">Pesan <span>Ruangan</span></h2>
+                <p class="tv-desc" style="margin:4px 0 0;text-align:left;" id="sewaInfoText">
+                    Jika belum login, Anda akan diarahkan ke halaman login akun saat ingin memesan.
+                </p>
+            </div>
+        </div>
+
+        <form id="formSewa">
+            <div class="sewa-grid">
+                <div class="field">
+                    <label for="selectRuangan">Ruangan Tersedia</label>
+                    <select id="selectRuangan" required onchange="hitungBiaya()"></select>
+                </div>
+                <div class="field">
+                    <label for="durasiJam">Durasi Sewa (Jam)</label>
+                    <input type="number" id="durasiJam" min="1" max="168" value="2" required oninput="hitungBiaya()">
+                </div>
+                <div class="field">
+                    <label for="namaPenyewa">Nama Penyewa</label>
+                    <input type="text" id="namaPenyewa" placeholder="Masukkan nama penyewa" required>
+                </div>
+                <div class="field">
+                    <label for="noHp">Nomor HP / WhatsApp</label>
+                    <input type="text" id="noHp" placeholder="081234567890" required>
+                </div>
+            </div>
+
+            <div class="sewa-footer">
+                <div>
+                    <div class="est-label">Estimasi Total Biaya</div>
+                    <div class="est-val" id="estimasiBiaya">Rp0</div>
+                </div>
+                <button class="btn-submit-sewa" type="submit">Pesan Ruangan</button>
+            </div>
+        </form>
+    </section>
+
+    <!-- 6. PEMANTAUAN & RIWAYAT PENYEWAAN (KHUSUS ADMIN) -->
+    <section class="tv-band" id="riwayat-sewa" style="display:none;">
+        <div class="tv-head">
+            <div>
+                <span class="ch-tag">CH. 06 • PEMANTAUAN ADMIN</span>
+                <h2 class="tv-title">Riwayat <span>Penyewaan</span></h2>
+                <p class="tv-desc" style="margin:4px 0 0;text-align:left;">
+                    Panel pemantauan seluruh sesi penyewaan dan penyelesaian transaksi oleh Admin.
+                </p>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Penyewa</th>
+                        <th>No. HP</th>
+                        <th>Ruangan</th>
+                        <th>Durasi</th>
+                        <th>Total Biaya</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="bodyRiwayat"></tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<!-- Modal Login Akun -->
+<div class="modal-backdrop" id="modalLogin" onclick="handleBackdropClick(event)">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h3>Login Akun Reja PS</h3>
+            <button class="btn-p4-dark" id="btnCloseModal" type="button" onclick="tutupModalLogin(false)">X</button>
+        </div>
+        <div class="modal-alert" id="modalAlert">
+            Anda belum login. Silakan login akun terlebih dahulu untuk memesan ruangan.
+        </div>
+        <form id="formLogin">
+            <div class="field" style="margin-bottom:12px;">
+                <label for="loginUsername">Username</label>
+                <input type="text" id="loginUsername" placeholder="customer atau admin" required>
+            </div>
+            <div class="field" style="margin-bottom:16px;">
+                <label for="loginPassword">Password</label>
+                <input type="password" id="loginPassword" placeholder="Masukkan password" required>
+            </div>
+            <button class="btn-p4-yellow" type="submit" style="width:100%;">Masuk Akun</button>
+        </form>
+        <div class="demo-hint">
+            <strong>Akun Bawaan:</strong><br>
+            • Customer: <code>customer</code> / <code>user123</code> (Memesan ruangan)<br>
+            • Admin: <code>admin</code> / <code>admin123</code> (Tambah ruangan &amp; pantau/selesaikan sewa)
+        </div>
+    </div>
+</div>
+
+
+<!-- Modal Barcode & Konfirmasi Reservasi -->
+<div class="modal-backdrop" id="modalBarcodeReservasi" onclick="handleBarcodeBackdropClick(event)">
+    <div class="modal-box" style="text-align:center;">
+        <div class="modal-head">
+            <h3>Scan Barcode Reservasi</h3>
+            <button class="btn-p4-dark" type="button" onclick="tutupModalBarcode()">X</button>
+        </div>
+        <div class="barcode-info">
+            Ruangan: <strong id="bcNamaRuangan">-</strong><br>
+            Penyewa: <strong id="bcNamaPenyewa">-</strong> (<span id="bcDurasiJam">0</span> Jam)<br>
+            Total Biaya: <strong id="bcTotalBiaya" style="color:var(--tv-yellow-bright);">Rp0</strong>
+        </div>
+        <div class="barcode-frame">
+            <canvas id="canvasBarcodeReservasi" width="160" height="160"></canvas>
+            <div class="barcode-code" id="bcKodeTransaksi">-</div>
+        </div>
+        <div class="barcode-actions">
+            <button class="btn-p4-dark" id="btnBatalBarcode" type="button" onclick="tutupModalBarcode()">Batal</button>
+            <button class="btn-konfirmasi-bc" id="btnKonfirmasiBarcode" type="button">
+                Konfirmasi &amp; Lanjutkan Reservasi
+            </button>
+        </div>
+    </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+    let daftarRuangan = [];
+    let sesiUser = JSON.parse(localStorage.getItem('rejaPsAuth') || 'null');
+    let sesiPesananAktif = JSON.parse(localStorage.getItem('rejaPsSesiAktif') || 'null');
+    let daftarSesiAktifRender = [];
+    let wajibLoginUntukPesan = false;
+    let ruanganTertundaId = null;
+
+    const fmtRp = (n) => new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        maximumFractionDigits: 0
+    }).format(n || 0);
+
+    const fmtJamMenit = (ms) => new Date(ms).toLocaleString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+
+    function parseWaktuKeMs(val, fallbackMs) {
+        if (!val) return fallbackMs;
+        if (Array.isArray(val)) {
+            const [y, m, d, hh = 0, mm = 0, ss = 0] = val;
+            const t = new Date(y, (m || 1) - 1, d || 1, hh, mm, ss).getTime();
+            return Number.isNaN(t) ? fallbackMs : t;
+        }
+        const t = new Date(val).getTime();
+        return Number.isNaN(t) ? fallbackMs : t;
+    }
+
+    function authHeaders(extra = {}) {
+        const h = { ...extra };
+        if (sesiUser && sesiUser.token) {
+            h['X-Auth-Token'] = sesiUser.token;
+        }
+        return h;
+    }
+
+    function notif(pesan, isErr = false) {
+        const el = document.getElementById('toast');
+        el.textContent = pesan;
+        el.className = isErr ? 'toast err show' : 'toast show';
+        setTimeout(() => { el.className = isErr ? 'toast err' : 'toast'; }, 2800);
+    }
+
+    function sudahLogin() {
+        return Boolean(sesiUser && sesiUser.token);
+    }
+
+    function normalisasiSesi(pesanan, fallbackRoom = null) {
+        const nowMs = Date.now();
+        const mulaiMs = parseWaktuKeMs(pesanan.waktuMulai, nowMs);
+        const durasiJam = Math.max(1, Number(pesanan.durasiJam || 1));
+        const selesaiMs = parseWaktuKeMs(pesanan.waktuSelesai, mulaiMs + durasiJam * 3600 * 1000);
+        const roomObj = pesanan.ruangan || fallbackRoom || null;
+
+        return {
+            ...pesanan,
+            ruangan: roomObj,
+            durasiJam,
+            _mulaiMs: mulaiMs,
+            _selesaiMs: selesaiMs
+        };
+    }
+
+    function renderKartuSesi(s, idx) {
+        const namaRuangan = (s.ruangan && s.ruangan.namaRuangan) || s.namaRuangan || `Ruangan #${idx + 1}`;
+        const jenisKonsol = (s.ruangan && s.ruangan.jenisKonsol) || s.jenisKonsol || '-';
+        const tombolSelesaiHtml = s.id
+            ? `<button class="btn-selesai-sesi" type="button" onclick="selesaikan(${s.id})">Selesaikan Sesi</button>`
+            : '';
+
+        return `
+            <div class="sesi-card-item">
+                <div class="sesi-card-head">
+                    <div class="sesi-card-title">#${idx + 1} • ${namaRuangan} (${jenisKonsol})</div>
+                    <div class="sesi-card-actions">
+                        <span class="badge b-busy">${s.statusSewa || 'AKTIF'}</span>
+                        ${tombolSelesaiHtml}
+                    </div>
+                </div>
+
+                <div class="active-room-grid">
+                    <div class="time-card">
+                        <div class="lbl">Penyewa &amp; Total Biaya</div>
+                        <div class="val">${s.namaPenyewa || '-'} (${s.noHp || '-'})</div>
+                        <div style="font-size:12.5px;color:var(--tv-yellow-bright);margin-top:4px;">
+                            Total: ${fmtRp(s.totalBiaya)}
+                        </div>
+                    </div>
+                    <div class="time-card">
+                        <div class="lbl">Durasi &amp; Perkiraan Selesai</div>
+                        <div class="val">${s.durasiJam} Jam • Selesai ${fmtJamMenit(s._selesaiMs)}</div>
+                    </div>
+                    <div class="time-card">
+                        <div class="lbl">Waktu Mulai</div>
+                        <div class="val">${fmtJamMenit(s._mulaiMs)}</div>
+                    </div>
+                    <div class="time-card">
+                        <div class="lbl">Sisa Waktu Bermain</div>
+                        <div class="val" id="cd-sesi-${idx}" style="color:var(--tv-green);">00:00:00</div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function updateSemuaCountdown() {
+        daftarSesiAktifRender.forEach((s, idx) => {
+            const el = document.getElementById(`cd-sesi-${idx}`);
+            if (!el) return;
+            const sisaDetik = Math.max(0, Math.floor((s._selesaiMs - Date.now()) / 1000));
+            const jam = String(Math.floor(sisaDetik / 3600)).padStart(2, '0');
+            const menit = String(Math.floor((sisaDetik % 3600) / 60)).padStart(2, '0');
+            const detik = String(sisaDetik % 60).padStart(2, '0');
+            el.textContent = sisaDetik > 0 ? `${jam}:${menit}:${detik}` : 'WAKTU HABIS';
+            el.style.color = sisaDetik > 0 ? 'var(--tv-green)' : 'var(--tv-amber)';
+        });
+    }
+
+    setInterval(updateSemuaCountdown, 1000);
+
+    function sinkronkanHalamanRuanganAktif(daftarSewaAdmin = [], scrollKePanel = false) {
+        const isAdmin = sesiUser && sesiUser.role === 'ADMIN';
+        const panel = document.getElementById('halaman-ruangan-aktif');
+        const navLink = document.getElementById('navRuanganAktif');
+        const badge = document.getElementById('aktifRingkasanBadge');
+        const subDesc = document.getElementById('aktifSubDesc');
+        const wadah = document.getElementById('daftarSesiAktif');
+
+        if (isAdmin) {
+            const aktifList = (daftarSewaAdmin || [])
+                .filter(item => item.statusSewa === 'AKTIF')
+                .map(item => normalisasiSesi(
+                    item,
+                    item.ruangan || daftarRuangan.find(r => r.id === item.ruanganId) || null
+                ));
+
+            daftarSesiAktifRender = aktifList;
+            panel.style.display = 'block';
+            navLink.style.display = 'inline-block';
+            navLink.textContent = `Ruangan Aktif (${aktifList.length})`;
+            badge.textContent = `${aktifList.length} RUANGAN DIPESAN / AKTIF`;
+            subDesc.textContent = aktifList.length > 0
+                ? `Menampilkan seluruh ${aktifList.length} ruangan yang sedang dipesan dan aktif.`
+                : 'Belum ada ruangan yang sedang dipesan saat ini.';
+
+            wadah.innerHTML = aktifList.length
+                ? aktifList.map((s, idx) => renderKartuSesi(s, idx)).join('')
+                : `<div class="time-card"><div class="val" style="color:var(--tv-muted);">Tidak ada ruangan yang sedang disewa.</div></div>`;
+
+            updateSemuaCountdown();
+            if (scrollKePanel) {
+                panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            return;
+        }
+
+        if (!sesiPesananAktif) {
+            daftarSesiAktifRender = [];
+            panel.style.display = 'none';
+            navLink.style.display = 'none';
+            return;
+        }
+
+        const satuSesi = normalisasiSesi(sesiPesananAktif);
+        daftarSesiAktifRender = [satuSesi];
+        panel.style.display = 'block';
+        navLink.style.display = 'inline-block';
+        navLink.textContent = 'Ruangan Saya (1)';
+        badge.textContent = '1 RUANGAN AKTIF';
+        subDesc.textContent = 'Menampilkan 1 ruangan aktif hasil pemesanan Anda.';
+        wadah.innerHTML = renderKartuSesi(satuSesi, 0);
+        updateSemuaCountdown();
+        if (scrollKePanel) {
+            panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+
+    function bukaModalLogin(paksaUntukPesan = false) {
+        wajibLoginUntukPesan = paksaUntukPesan;
+        const alertEl = document.getElementById('modalAlert');
+        const closeBtn = document.getElementById('btnCloseModal');
+
+        if (paksaUntukPesan) {
+            alertEl.textContent = 'Anda belum login! Silakan login akun terlebih dahulu untuk memesan ruangan.';
+            alertEl.classList.add('show');
+            closeBtn.style.display = 'none';
+        } else {
+            alertEl.classList.remove('show');
+            closeBtn.style.display = 'inline-block';
+        }
+
+        document.getElementById('modalLogin').classList.add('open');
+        setTimeout(() => document.getElementById('loginUsername').focus(), 50);
+    }
+
+    function tutupModalLogin(force = false) {
+        if (wajibLoginUntukPesan && !force) {
+            notif('Silakan login akun terlebih dahulu untuk memesan ruangan.', true);
+            return;
+        }
+        wajibLoginUntukPesan = false;
+        document.getElementById('modalAlert').classList.remove('show');
+        document.getElementById('modalLogin').classList.remove('open');
+    }
+
+    function handleBackdropClick(event) {
+        if (event.target === event.currentTarget) {
+            tutupModalLogin(false);
+        }
+    }
+
+    ['selectRuangan', 'durasiJam', 'namaPenyewa', 'noHp'].forEach((id) => {
+        const el = document.getElementById(id);
+        el.addEventListener('mousedown', (e) => {
+            if (!sudahLogin()) {
+                e.preventDefault();
+                bukaModalLogin(true);
+            }
+        });
+        el.addEventListener('focus', () => {
+            if (!sudahLogin()) {
+                el.blur();
+                bukaModalLogin(true);
+            }
+        });
+    });
+
+    document.getElementById('formLogin').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const res = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                username: document.getElementById('loginUsername').value.trim(),
+                password: document.getElementById('loginPassword').value
+            })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            notif(data.error || 'Login gagal.', true);
+            return;
+        }
+        sesiUser = data;
+        localStorage.setItem('rejaPsAuth', JSON.stringify(sesiUser));
+        e.target.reset();
+        tutupModalLogin(true);
+        terapkanHakAksesUI();
+        notif(`Login berhasil sebagai ${sesiUser.role}.`);
+        await muatData();
+
+        if (ruanganTertundaId !== null) {
+            const targetId = ruanganTertundaId;
+            ruanganTertundaId = null;
+            pilihRuangan(targetId);
+        }
+    });
+
+    async function logout() {
+        if (sesiUser && sesiUser.token) {
+            await fetch('/api/auth/logout', {
+                method: 'POST',
+                headers: authHeaders()
+            }).catch(() => {});
+        }
+        sesiUser = null;
+        localStorage.removeItem('rejaPsAuth');
+        terapkanHakAksesUI();
+        notif('Anda telah logout.');
+        muatData();
+    }
+
+    function terapkanHakAksesUI() {
+        const isAdmin = sesiUser && sesiUser.role === 'ADMIN';
+        const loggedIn = sudahLogin();
+
+        document.getElementById('roleBadge').textContent = loggedIn
+            ? `${sesiUser.role} • ${sesiUser.namaLengkap}`
+            : 'GUEST (BELUM LOGIN)';
+
+        document.getElementById('btnBukaLogin').style.display = loggedIn ? 'none' : 'inline-block';
+        document.getElementById('btnLogout').style.display = loggedIn ? 'inline-block' : 'none';
+
+        document.getElementById('adminRoomPanel').style.display = isAdmin ? 'block' : 'none';
+        document.getElementById('riwayat-sewa').style.display = isAdmin ? 'block' : 'none';
+        document.getElementById('navRiwayat').style.display = isAdmin ? 'inline-block' : 'none';
+        document.getElementById('boxOmzet').style.display = isAdmin ? 'block' : 'none';
+
+        document.getElementById('sewaInfoText').textContent = loggedIn
+            ? 'Pilih ruangan tersedia dan isi durasi untuk memesan dan melihat jadwal waktunya.'
+            : 'Anda belum login. Klik form atau tombol pesan untuk masuk ke halaman login akun.';
+    }
+
+    function pilihRuangan(id) {
+        if (!sudahLogin()) {
+            ruanganTertundaId = id;
+            bukaModalLogin(true);
+            return;
+        }
+        const sel = document.getElementById('selectRuangan');
+        if ([...sel.options].some(opt => String(opt.value) === String(id))) {
+            sel.value = id;
+            hitungBiaya();
+            document.getElementById('mulai-sewa').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            document.getElementById('namaPenyewa').focus();
+            notif('Ruangan dipilih ke form Pesan Ruangan.');
+        }
+    }
+
+    function hitungBiaya() {
+        const id = document.getElementById('selectRuangan').value;
+        const jam = Math.max(1, Number(document.getElementById('durasiJam').value || 1));
+        const room = daftarRuangan.find(r => String(r.id) === String(id));
+        const total = room ? Number(room.hargaPerJam || 0) * jam : 0;
+        document.getElementById('estimasiBiaya').textContent = fmtRp(total);
+    }
+
+    async function muatData() {
+        const isAdmin = sesiUser && sesiUser.role === 'ADMIN';
+        try {
+            const resR = await fetch('/api/ruangan');
+            daftarRuangan = await resR.json();
+
+            if (sesiPesananAktif && sesiPesananAktif.ruangan) {
+                const roomTerbaru = daftarRuangan.find(
+                    r => String(r.id) === String(sesiPesananAktif.ruangan.id)
+                );
+                if (roomTerbaru && roomTerbaru.status === 'TERSEDIA') {
+                    sesiPesananAktif = null;
+                    try { localStorage.removeItem('rejaPsSesiAktif'); } catch {}
+                }
+            }
+
+            let daftarSewa = [];
+            if (isAdmin) {
+                const resS = await fetch('/api/sewa', { headers: authHeaders() });
+                if (resS.ok) {
+                    daftarSewa = await resS.json();
+                } else if (resS.status === 401) {
+                    logout();
+                    return;
+                }
+            }
+
+            renderRuangan();
+            renderDropdown();
+            renderStatistik(daftarRuangan, daftarSewa);
+            if (isAdmin) {
+                renderRiwayat(daftarSewa);
+            }
+            sinkronkanHalamanRuanganAktif(daftarSewa, false);
+            hitungBiaya();
+        } catch {
+            notif('Gagal memuat data dari server.', true);
+        }
+    }
+
+    function renderRuangan() {
+        const grid = document.getElementById('gridRuangan');
+        if (!daftarRuangan.length) {
+            grid.innerHTML = `<p class="tv-desc">Belum ada ruangan terdaftar.</p>`;
+            return;
+        }
+
+        grid.innerHTML = daftarRuangan.map((r, idx) => {
+            const tersedia = r.status === 'TERSEDIA';
+            const isPs5 = String(r.jenisKonsol || '').toLowerCase().includes('5');
+            const cardClass = isPs5 ? 'room-card ps5-hot' : (idx === 1 ? 'room-card hot' : 'room-card');
+            const tagHtml = isPs5
+                ? `<div class="corner-tag red-tag">PS5</div>`
+                : (idx === 1 ? `<div class="corner-tag">POPULER</div>` : '');
+            const btnClass = isPs5 ? 'btn-select primary-red' : 'btn-select';
+
+            return `
+                <article class="${cardClass}">
+                    <div>
+                        ${tagHtml}
+                        <div class="room-top">
+                            <div>
+                                <span class="console-chip">${r.jenisKonsol}</span>
+                                <h3 class="room-title">${r.namaRuangan}</h3>
+                            </div>
+                            <span class="badge ${tersedia ? 'b-ok' : 'b-busy'}">${r.status}</span>
+                        </div>
+                        <div class="room-price">${fmtRp(r.hargaPerJam)} <span>/ jam</span></div>
+                        <ul class="spec-list">
+                            <li>1 Unit ${r.jenisKonsol} + 2 Stik</li>
+                            <li>Layar TV &amp; Kabel HDMI Siap Pakai</li>
+                            <li>Kontrol Sesi &amp; Dukungan Operator</li>
+                        </ul>
+                    </div>
+                    <button
+                        class="${btnClass}"
+                        type="button"
+                        ${tersedia ? `onclick="pilihRuangan(${r.id})"` : 'disabled'}
+                    >
+                        ${tersedia ? 'Pilih Ruangan' : 'Sedang Disewa'}
+                    </button>
+                </article>
+            `;
+        }).join('');
+    }
+
+    function renderDropdown() {
+        const sel = document.getElementById('selectRuangan');
+        const prev = sel.value;
+        const tersedia = daftarRuangan.filter(r => r.status === 'TERSEDIA');
+
+        if (!tersedia.length) {
+            sel.innerHTML = `<option value="">Tidak ada ruangan tersedia</option>`;
+            return;
+        }
+        sel.innerHTML = tersedia.map(r =>
+            `<option value="${r.id}">${r.namaRuangan} — ${r.jenisKonsol} (${fmtRp(r.hargaPerJam)}/jam)</option>`
+        ).join('');
+
+        if ([...sel.options].some(o => o.value === prev)) {
+            sel.value = prev;
+        }
+    }
+
+    function renderRiwayat(list) {
+        const body = document.getElementById('bodyRiwayat');
+        if (!list.length) {
+            body.innerHTML = `<tr><td colspan="7" style="color:var(--tv-muted);">Belum ada riwayat penyewaan.</td></tr>`;
+            return;
+        }
+
+        body.innerHTML = list.map(s => {
+            const aktif = s.statusSewa === 'AKTIF';
+            return `
+                <tr>
+                    <td><strong>${s.namaPenyewa}</strong></td>
+                    <td>${s.noHp}</td>
+                    <td>${s.ruangan ? s.ruangan.namaRuangan : '-'}</td>
+                    <td>${s.durasiJam} jam</td>
+                    <td><strong>${fmtRp(s.totalBiaya)}</strong></td>
+                    <td><span class="badge ${aktif ? 'b-busy' : 'b-done'}">${s.statusSewa}</span></td>
+                    <td>
+                        ${aktif
+                            ? `<button class="btn-finish" type="button" onclick="selesaikan(${s.id})">Selesai</button>`
+                            : '<span style="color:var(--tv-muted)">-</span>'}
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function renderStatistik(rooms, sewa) {
+        const ready = rooms.filter(r => r.status === 'TERSEDIA').length;
+        const busy = rooms.length - ready;
+        const omzet = sewa.reduce((sum, item) => sum + Number(item.totalBiaya || 0), 0);
+
+        document.getElementById('sTotalRuangan').textContent = rooms.length;
+        document.getElementById('sTersedia').textContent = ready;
+        document.getElementById('sDisewa').textContent = busy;
+        document.getElementById('sOmzet').textContent = fmtRp(omzet);
+    }
+
+    let pendingReservasi = null;
+    function gambarBarcodeSederhana(canvasId, teksKode) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#000000';
+        const ukuranKotak = 8;
+        const jumlahKolom = Math.floor(canvas.width / ukuranKotak);
+        const jumlahBaris = Math.floor(canvas.height / ukuranKotak);
+        let hash = 0;
+        for (let i = 0; i < teksKode.length; i++) {
+            hash = (hash * 31 + teksKode.charCodeAt(i)) >>> 0;
+        }
+        for (let r = 0; r < jumlahBaris; r++) {
+            for (let c = 0; c < jumlahKolom; c++) {
+                const bit = ((hash + r * 17 + c * 31) % 3) === 0;
+                if (bit) {
+                    ctx.fillRect(c * ukuranKotak, r * ukuranKotak, ukuranKotak - 1, ukuranKotak - 1);
+                }
+            }
+        }
+    }
+    function bukaModalBarcode(dataPesanan) {
+        pendingReservasi = dataPesanan;
+        const kode = `REJAPS-${dataPesanan.ruanganId}-${Date.now().toString().slice(-5)}`;
+        document.getElementById('bcNamaRuangan').textContent = dataPesanan.namaRuangan;
+        document.getElementById('bcNamaPenyewa').textContent = dataPesanan.namaPenyewa;
+        document.getElementById('bcDurasiJam').textContent = dataPesanan.durasiJam;
+        document.getElementById('bcTotalBiaya').textContent = fmtRp(dataPesanan.totalBiaya);
+        document.getElementById('bcKodeTransaksi').textContent = kode;
+        gambarBarcodeSederhana('canvasBarcodeReservasi', kode);
+        document.getElementById('modalBarcodeReservasi').classList.add('open');
+    }
+    function tutupModalBarcode() {
+        pendingReservasi = null;
+        document.getElementById('modalBarcodeReservasi').classList.remove('open');
+    }
+    function handleBarcodeBackdropClick(event) {
+        if (event.target === event.currentTarget) {
+            tutupModalBarcode();
+        }
+    }
+    document.getElementById('formSewa').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!sudahLogin()) {
+            bukaModalLogin(true);
+            return;
+        }
+        const ruanganId = document.getElementById('selectRuangan').value;
+        const durasiJam = Math.max(1, Number(document.getElementById('durasiJam').value || 1));
+        const namaPenyewa = document.getElementById('namaPenyewa').value.trim();
+        const noHp = document.getElementById('noHp').value.trim();
+        if (!ruanganId) {
+            notif('Pilih ruangan yang tersedia terlebih dahulu.', true);
+            return;
+        }
+        const roomObj = daftarRuangan.find(r => String(r.id) === String(ruanganId)) || null;
+        const totalBiaya = roomObj ? Number(roomObj.hargaPerJam || 0) * durasiJam : 0;
+        bukaModalBarcode({
+            ruanganId: Number(ruanganId),
+            namaRuangan: roomObj ? roomObj.namaRuangan : `Ruangan #${ruanganId}`,
+            namaPenyewa,
+            noHp,
+            durasiJam,
+            totalBiaya
+        });
+    });
+    document.getElementById('btnKonfirmasiBarcode').addEventListener('click', async () => {
+        if (!pendingReservasi) return;
+        const btn = document.getElementById('btnKonfirmasiBarcode');
+        const payload = { ...pendingReservasi };
+        btn.disabled = true;
+        btn.textContent = 'Memproses...';
+        try {
+            const res = await fetch('/api/sewa', {
+                method: 'POST',
+                headers: authHeaders({ 'Content-Type': 'application/json' }),
+                body: JSON.stringify({
+                    ruanganId: payload.ruanganId,
+                    namaPenyewa: payload.namaPenyewa,
+                    noHp: payload.noHp,
+                    durasiJam: payload.durasiJam
+                })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.status === 401) {
+                tutupModalBarcode();
+                bukaModalLogin(true);
+                return;
+            }
+            if (!res.ok) {
+                notif(data.error || 'Gagal memesan ruangan.', true);
+                return;
+            }
+            await fetch(`/api/sewa/${data.id}/bayar`, {
+                method: 'PUT',
+                headers: authHeaders()
+            }).catch(() => {});
+            const nowMs = Date.now();
+            const roomObj = data.ruangan || daftarRuangan.find(r => String(r.id) === String(payload.ruanganId)) || null;
+            const pesananLengkap = {
+                ...data,
+                ruangan: roomObj,
+                namaPenyewa: data.namaPenyewa || payload.namaPenyewa,
+                noHp: data.noHp || payload.noHp,
+                durasiJam: data.durasiJam || payload.durasiJam,
+                totalBiaya: data.totalBiaya ?? payload.totalBiaya,
+                statusPembayaran: 'LUNAS',
+                waktuMulai: data.waktuMulai || new Date(nowMs).toISOString(),
+                waktuSelesai: data.waktuSelesai || new Date(nowMs + payload.durasiJam * 3600 * 1000).toISOString()
+            };
+            if (sesiUser && sesiUser.role === 'CUSTOMER') {
+                sesiPesananAktif = pesananLengkap;
+                try {
+                    localStorage.setItem('rejaPsSesiAktif', JSON.stringify(pesananLengkap));
+                } catch {}
+            }
+            tutupModalBarcode();
+            document.getElementById('formSewa').reset();
+            document.getElementById('durasiJam').value = 2;
+            notif('Konfirmasi berhasil! Halaman ruangan & waktu ditampilkan.');
+            await muatData();
+            if (!(sesiUser && sesiUser.role === 'ADMIN')) {
+                sinkronkanHalamanRuanganAktif([], true);
+            }
+        } catch {
+            notif('Terjadi kesalahan saat konfirmasi reservasi.', true);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Konfirmasi & Lanjutkan Reservasi';
+        }
+    });
+
+    document.getElementById('formRuangan').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const res = await fetch('/api/ruangan', {
+            method: 'POST',
+            headers: authHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify({
+                namaRuangan: document.getElementById('namaRuangan').value.trim(),
+                jenisKonsol: document.getElementById('jenisKonsol').value.trim(),
+                hargaPerJam: Number(document.getElementById('hargaPerJam').value)
+            })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            notif(data.error || 'Gagal menyimpan ruangan baru.', true);
+            return;
+        }
+
+        e.target.reset();
+        notif('Ruangan baru berhasil disimpan.');
+        muatData();
+    });
+
+    async function selesaikan(id) {
+        const res = await fetch(`/api/sewa/${id}/selesai`, {
+            method: 'PUT',
+            headers: authHeaders()
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            notif(data.error || 'Gagal menyelesaikan sesi.', true);
+            return;
+        }
+        if (sesiPesananAktif && String(sesiPesananAktif.id) === String(id)) {
+            sesiPesananAktif = null;
+            try { localStorage.removeItem('rejaPsSesiAktif'); } catch {}
+        }
+        notif('Sesi selesai, ruangan kembali tersedia.');
+        muatData();
+    }
+
+    terapkanHakAksesUI();
+    muatData();
+</script>
+</body>
+</html>
